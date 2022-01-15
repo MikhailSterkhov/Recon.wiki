@@ -1,3 +1,11 @@
+## Help
+
+If something of what was said below was 
+not clear to you, then you can refer to the tests, 
+which were the source of information and code: [Click to redirect](https://github.com/ItzStonlex/Recon/tree/main/http-recon/src/test/java/org/itzstonlex/recon/http/)
+
+---
+
 ## How to create http client?
 
 First, let's create a client that will already process all client requests.
