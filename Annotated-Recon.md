@@ -1,4 +1,4 @@
-## Help
+## Tests
 
 If something of what was said below was 
 not clear to you, then you can refer to the tests, 
