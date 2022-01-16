@@ -19,6 +19,7 @@ public class ServerConnection {
 
     public void launchApplication() {
         Server server = new Server();
+        
         RemoteChannel serverChannel = server.bindLocal(BIND_PORT);
     }
 
@@ -41,6 +42,7 @@ public class ClientConnection {
 
     public void launchApplication() {
         Client client = new Client();
+        
         RemoteChannel clientChannel = client.connectLocal(CONNECT_PORT);
     }
 
@@ -72,7 +74,7 @@ import java.net.InetSocketAddress;
 public class ServerChannelListener extends ChannelListenerAdapter {
 
     @Override
-    public void onThreadActive(RemoteChannel channel, ContextHandler contextHandler) {
+    public void onBind(RemoteChannel channel, ContextHandler contextHandler) {
         InetSocketAddress address = contextHandler.channel().address();
       
         ReconLog log = contextHandler.channel().logger();
@@ -117,9 +119,10 @@ sides of the connection:
 
 - Client: 
     - `onConnected(RemoteChannel, ContextHandler)`
-    - `onTimedOut(RemoteChannel, ContextHandler)`
+    - `onConnectTimeout(RemoteChannel, ContextHandler)`
     
 - Server:
+    - `onBind(RemoteChannel, ContextHandler)`
     - `onClientConnected(RemoteChannel, ContextHandler)`
     - `onClientClosed(RemoteChannel, ContextHandler)`
 

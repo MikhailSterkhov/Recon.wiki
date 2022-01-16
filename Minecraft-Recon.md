@@ -30,7 +30,7 @@ can be divided into two options:
 ```java
 import org.itzstonlex.recon.minecraft.packet.handshake.HandshakeInitializer;
 
-private final class PlayerInitializer
+public final class PlayerInitializer
         implements HandshakeInitializer<PlayerHandshake, CorePlayer> {
 
     @Override
@@ -54,17 +54,25 @@ private final class PlayerInitializer
 ```java
 import org.itzstonlex.recon.minecraft.packet.handshake.HandshakeInitializer;
 
-private final class ServerInitializer
+public final class ServerInitializer
         implements HandshakeInitializer<ServerHandshake, CoreServer> {
 
     @Override
     public CoreServer init(RemoteChannel channel, ServerHandshake handshake) {
         String serverName = handshake.getName();
-        boolean isProxy = handshake.isProxy();
-
         InetSocketAddress address = handshake.getAddress();
 
-        return new CoreServer(minecraftCore, channel, isProxy, serverName, address);
+        CoreServer coreServer;
+
+        if (handshake.isProxy()) {
+            coreServer = new Proxy(minecraftCore, channel, serverName, address);
+
+        } else {
+
+            coreServer = new Bukkit(minecraftCore, channel, serverName, address);
+        }
+
+        return coreServer;
     }
 }
 ```
@@ -118,22 +126,21 @@ We act according to the following example:
 import org.itzstonlex.recon.minecraft.api.ReconMinecraftApi;
 
 public class MinecraftCore {
-    
-// ==================================================================================== //
+
+// ====================================================================================================================================== //
+
+    public static final int BIND_PORT = 1000;
 
     public static final ReconMinecraftApi MINECRAFT_API = new ReconMinecraftApi();
-    
-    public static final int BIND_PORT = 1000;
 
     public static void main(String[] args) {
         MinecraftCore minecraftCore = new MinecraftCore();
         minecraftCore.launchCore();
     }
 
-// ==================================================================================== //
+// ====================================================================================================================================== //
 
-
-    // This is the MinecraftManagementService we just created
+    private RemoteChannel channel;
     private final CoreService coreService = new CoreService(this);
 
     public final CoreService getService() {
@@ -154,18 +161,59 @@ public class MinecraftCore {
      * the port of 1000.
      */
     private void bindLocal() {
-        ReconMinecraftApi.MinecraftApplication server = MINECRAFT_API.newMinecraftApplication();
+        ReconMinecraftApi.MinecraftApplication application = MINECRAFT_API.newMinecraftApplication();
 
         // Create a service-factory.
         ReconMinecraftApi.ServiceFactory serviceFactory = ReconMinecraftApi.ServiceFactory.create(coreService,
                 (bossHandler, channelConfig) -> {
 
-                    // TODO: Your channel initialize logic...
+                    // Registry managements.
+                    ReconMinecraftRegistry registry = MINECRAFT_API.getRegistry();
+
+                    registerServersGroups( registry );
+                    registerPackets( registry );
                 });
 
         // Bind a local server on BIND_PORT (1000)
-        server.bindLocal(BIND_PORT, serviceFactory);
+        this.channel = application.bindLocal(BIND_PORT, serviceFactory);
     }
+
+    /**
+     * Registering all packets.
+     *
+     * ATTENTION! The system has already pre-occupied
+     * identifiers 0 and 1 handshake packages,
+     * so if you want to specify identifiers
+     * manually, pay attention to this information
+     *
+     * @param registry - Recon Minecraft registry-service.
+     */
+    private void registerPackets(ReconMinecraftRegistry registry) {
+        registry.registerPacket(PlayerChat::new);
+        registry.registerPacket(PlayerRedirect::new);
+    }
+
+    /**
+     * Registering all packets.
+     *
+     * This is where the basic server
+     * groups are registered.
+     *
+     * Thanks to them, it will be possible
+     * to find out which department
+     * a certain server belongs to.
+     *
+     * It is important to know that it
+     * works exclusively by prefixes from
+     * the names of the connected servers.
+     *
+     * @param registry - Recon Minecraft registry-service.
+     */
+    private void registerServersGroups(ReconMinecraftRegistry registry) {
+        registry.registerServersGroup(MinecraftServersGroup.create(1, "Proxy", "bungee"));
+        registry.registerServersGroup(MinecraftServersGroup.create(2, "Bukkit", null));
+    }
+
 
     /**
      * Getting a player by UUID
