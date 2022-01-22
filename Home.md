@@ -277,54 +277,10 @@ RemoteChannel clientChannel = client.connectLocal(CONNECT_PORT, config -> {
 });
 ```
 ---
-## Fast Recon
+## Simplify You Code in Just One Line
 
-Sometimes we use large and functional libraries for simple
-algorithms, which is why we have to write many lines of code
+`ReconSimplify` is a built-in `Recon utility` that will reduce the use of basic functionality in just one line.
 
-Therefore, Recon Library offers the `FastRecon` utility for use,
-which in a couple of lines can **connect via http**,
-**bind a free port**, **connect to an existing one**, or **create a byte buffer**
+Strongly advises you to read it **yourself**, because _it contains many variations of solving problems that could be the same_.
 
-#### FastRecon Connection-Builder Examples:
-```java
-Client client = FastRecon.newLocalConnection( CONNECT_PORT )
-    .client_setTimeout(5000)
-
-    .pipeline_addLast("read-handler", new ReadHandler())
-    .pipeline_addLast("connection-handler", new ConnectionListener())
-
-    .asClient();
-```
-
-#### FastRecon.Buffer Examples:
-```java
-byte[] bytes = FastRecon.Buffer.initBytes(buffer -> {
-
-    buffer.writeBoolean(true);
-    buffer.writeInt(512_000);
-    buffer.writeString("github.com");
-});
-```
-
-#### FastRecon.HTTP Examples:
-```java
-String url = "https://some-url/";
-...
-
-FastRecon.HTTP.fastHttpConnect(url, (callback, error) -> {
-
-    if (error != null) {
-        error.printStackTrace();
-        return;
-    }
-    
-    System.out.println(callback);
-});
-```
-
-#### FastRecon.Machine Examples:
-```java
-Server server = FastRecon.Machine.fastBind("127.0.0.1", BIND_PORT, null);
-Client client = FastRecon.Machine.fastConnect("127.0.0.1", CONNECT_PORT, null);
-```
+You can view the **test package** by following [this link](https://github.com/ItzStonlex/Recon/blob/main/src/test/java/org/itzstonlex/recon/simplify).
