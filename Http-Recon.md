@@ -43,8 +43,8 @@ requestConfig.setConnectTimeout(3000);
 requestConfig.setReadTimeout(500);
 requestConfig.setRequestProperty("request-key", "request-value");
 
+// Request result
 HttpResponse httpResponse = HTTP_CLIENT.execute("SOME-URL", requestConfig);
-// ...
 ```
 
 This module allows you to change the request parameters in 
@@ -78,11 +78,25 @@ public class HttpDownloadTest {
 
     public static final HttpDownloadService HTTP_DOWNLOAD_SERVICE = HttpDownloadService.create();
 
+    // BungeeCord file download-data.
     public static final String BUNGEECORD_REPOSITORY    = "https://ci.md-5.net/job/BungeeCord/lastSuccessfulBuild/artifact/bootstrap/target/BungeeCord.jar";
     public static final String COMPILED_TARGET_NAME     = "compiled-bungeecord.jar";
 
-    public static final String DOWNLOAD_PROCESS_FORMAT = "Download: [%s/%s KB]\n";
+    // Download progress text to print.
+    public static final String DOWNLOAD_PROCESS_FORMAT  = "Download: [%s/%s KB]\n";
 
+    
+    // Start the application.
+    public static void main(String[] args) throws IOException {
+
+        // Getting download target.
+        Path target = createTargetPath();
+
+        // Start sync download.
+        startDownload(target);
+    }
+    
+    // Create a target file path.
     private static Path createTargetPath() throws IOException {
         Path target = new File("").toPath();
 
@@ -96,22 +110,13 @@ public class HttpDownloadTest {
         return target;
     }
 
+    // Start the file sync downloading.
     private static void startDownload(Path target) {
         boolean isSuccess = HTTP_DOWNLOAD_SERVICE.downloadSync(BUNGEECORD_REPOSITORY, target,
                 (maxKilobytes, currentKilobytes) -> System.out.printf(DOWNLOAD_PROCESS_FORMAT, currentKilobytes, maxKilobytes));
 
         System.out.println("Download Complete Status: " + (isSuccess ? "[Success]" : "[Error]"));
         System.out.println(target.toAbsolutePath().toString());
-    }
-
-
-    public static void main(String[] args) throws IOException {
-
-        // Getting download target.
-        Path target = createTargetPath();
-
-        // Start sync download.
-        startDownload(target);
     }
 
 }
@@ -134,16 +139,20 @@ import org.itzstonlex.recon.http.ftp.HttpFTPClient;
 
 public class HttpFTPTest {
 
+    // FTP Client.
     public static final HttpFTPClient FTP_CLIENT = new HttpFTPClient();
 
+    // FTP Based directory.
     public static final String FTP_FILEPATH = ("/home/user/app");
     
-    public static final String FTP_HOST     = System.getProperty("$_FTP_HOST");
-    public static final String FTP_PORT     = System.getProperty("$_FTP_PORT");
-    public static final String FTP_USER     = System.getProperty("$_FTP_USERNAME");
-    public static final String FTP_PASS     = System.getProperty("$_FTP_PASSWORD");
-
+    // FTP Connection Fields.
+    public static final String FTP_HOST = System.getProperty("$_FTP_HOST");
+    public static final String FTP_PORT = System.getProperty("$_FTP_PORT");
+    public static final String FTP_USER = System.getProperty("$_FTP_USERNAME");
+    public static final String FTP_PASS = System.getProperty("$_FTP_PASSWORD");
     
+    
+    // Start the FTP connection app.
     public static void main(String[] args) {
         boolean isConnected = FTP_CLIENT.connect(FTP_HOST, Integer.parseInt(FTP_PORT), FTP_USER, FTP_PASS);
 
@@ -160,12 +169,14 @@ public class HttpFTPTest {
         }
     }
 
+    // Tests of download files from FTP-Server.
     public static void testDownload() {
         boolean downloadStatus = FTP_CLIENT.downloadFile(FTP_FILEPATH + "/launcher.jar", "/target-compiled");
 
         System.out.println("Download status: " + (downloadStatus ? "[Success]" : "[Error]"));
     }
 
+    // Tests of upload files to FTP-Server.
     public static void testUpload() {
         boolean uploadStatus = FTP_CLIENT.uploadFile("/target-compiled", FTP_FILEPATH);
 
