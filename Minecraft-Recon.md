@@ -278,6 +278,9 @@ order to send our message.
 
 Packet class example:
 ```java
+import org.itzstonlex.recon.minecraft.packet.MinecraftPacket;
+import org.itzstonlex.recon.ByteStream;
+
 public final class PlayerChat extends MinecraftPacket {
 
     // Packet variables

@@ -2,7 +2,7 @@
 
 
 This application is able to parse the data 
-from the [Metrics Module](../metrics-recon) 
+from the [Metrics Module](https://github.com/ItzStonlex/Recon/tree/main/metrics-recon) 
 and display the current connection flows.
 
 ![ApplicationScreen](https://github.com/ItzStonlex/Recon/blob/main/launcher-ui-recon/src/main/resources/recon-launcher.jpg)

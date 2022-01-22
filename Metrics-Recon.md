@@ -131,9 +131,11 @@ receiving ready-made data and registering it in
 the remote connection channel:
 
 ```java
+import org.itzstonlex.recon.side.wrapped.AbstractServer;
 import org.itzstonlex.recon.metrics.ReconMetrics;
 
 public class ExampleServer extends AbstractServer {
+    
     private final ReconMetrics reconMetrics;
 
     public ExampleServer(ReconMetrics reconMetrics) {
