@@ -191,7 +191,7 @@ server.channel().write(output);
 Method `RemoteChannel#write(ByteStream.Output)` write a bytes to all connected channels
 
 
-Sending bytes can be intercepted using `OutgoingByteHandler#onRead()`
+Sending bytes can be intercepted using `OutgoingByteHandler#onWrite()`
 
 For example:
 
