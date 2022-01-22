@@ -11,14 +11,10 @@ which were the source of information and code: [Click to redirect](https://githu
 First, let's create a client that will already process all client requests.
 
 ```java
-import org.itzstonlex.recon.http.HttpClient;
+import org.itzstonlex.recon.http.client.HttpClient;
+...
 
-public class HttpRecon {
-
-    public static void main(String[] args) {
-        HttpClient httpClient = new HttpClient();
-    }
-}
+public static final HttpClient HTTP_CLIENT = new HttpClient();
 ```
 ---
 
@@ -27,15 +23,15 @@ public class HttpRecon {
 After that, all kinds of request options open before us:
 
 ```java
-[GET]:      HttpResponse httpResponse = httpClient.executeGet("SOME-URL");
-[HEAD]:     HttpResponse httpResponse = httpClient.executeHead("SOME-URL");
-[POST]:     HttpResponse httpResponse = httpClient.executePost("SOME-URL");
-[PUT]:      HttpResponse httpResponse = httpClient.executePut("SOME-URL");
-[DELETE]:   HttpResponse httpResponse = httpClient.executeDelete("SOME-URL");
-[CONNECT]:  HttpResponse httpResponse = httpClient.executeConnect("SOME-URL");
-[OPTIONS]:  HttpResponse httpResponse = httpClient.executeOptions("SOME-URL");
-[TRACE]:    HttpResponse httpResponse = httpClient.executeTrace("SOME-URL");
-[PATCH]:    HttpResponse httpResponse = httpClient.executePatch("SOME-URL");
+[GET]:      HttpResponse httpResponse = HTTP_CLIENT.executeGet("SOME-URL");
+[HEAD]:     HttpResponse httpResponse = HTTP_CLIENT.executeHead("SOME-URL");
+[POST]:     HttpResponse httpResponse = HTTP_CLIENT.executePost("SOME-URL");
+[PUT]:      HttpResponse httpResponse = HTTP_CLIENT.executePut("SOME-URL");
+[DELETE]:   HttpResponse httpResponse = HTTP_CLIENT.executeDelete("SOME-URL");
+[CONNECT]:  HttpResponse httpResponse = HTTP_CLIENT.executeConnect("SOME-URL");
+[OPTIONS]:  HttpResponse httpResponse = HTTP_CLIENT.executeOptions("SOME-URL");
+[TRACE]:    HttpResponse httpResponse = HTTP_CLIENT.executeTrace("SOME-URL");
+[PATCH]:    HttpResponse httpResponse = HTTP_CLIENT.executePatch("SOME-URL");
 ```
 
 And you can also execute a custom request with your own parameters:
@@ -47,7 +43,7 @@ requestConfig.setConnectTimeout(3000);
 requestConfig.setReadTimeout(500);
 requestConfig.setRequestProperty("request-key", "request-value");
 
-HttpResponse httpResponse = httpClient.execute("SOME-URL", requestConfig);
+HttpResponse httpResponse = HTTP_CLIENT.execute("SOME-URL", requestConfig);
 // ...
 ```
 
@@ -56,8 +52,125 @@ the original URL. For this, the `HttpParameters` utility is used:
 
 ```java
 String someURL = HttpParameters.create("http://SOME-URL/")
-    .addParameter("example_access_token", "example_01928374fhdj29jcmfsdl9ehl")
+    .addParameter("access_token", "jf4$hdsr83f74fhdj29jcmfsdl!9ehl")
     .addParameter("author", "ItzStonlex")
         
     .appendParameters();
+```
+
+---
+
+## Download files from Http Server
+
+For some launchers and applications to work 
+correctly, developers download the necessary 
+configurations and data files from the web.
+
+The `HttpDownloadService` utility was created for this 
+in the `HttpRecon` module.
+
+For example, let's download `BungeeCord.jar` from the official repository:
+
+```java
+import org.itzstonlex.recon.http.download.HttpDownloadService;
+
+public class HttpDownloadTest {
+
+    public static final HttpDownloadService HTTP_DOWNLOAD_SERVICE = HttpDownloadService.create();
+
+    public static final String BUNGEECORD_REPOSITORY    = "https://ci.md-5.net/job/BungeeCord/lastSuccessfulBuild/artifact/bootstrap/target/BungeeCord.jar";
+    public static final String COMPILED_TARGET_NAME     = "compiled-bungeecord.jar";
+
+    public static final String DOWNLOAD_PROCESS_FORMAT = "Download: [%s/%s KB]\n";
+
+    private static Path createTargetPath() throws IOException {
+        Path target = new File("").toPath();
+
+        if (!Files.exists(target)) {
+            Files.createDirectories(target);
+        }
+
+        target = target.resolve(COMPILED_TARGET_NAME);
+        Files.deleteIfExists(target);
+
+        return target;
+    }
+
+    private static void startDownload(Path target) {
+        boolean isSuccess = HTTP_DOWNLOAD_SERVICE.downloadSync(BUNGEECORD_REPOSITORY, target,
+                (maxKilobytes, currentKilobytes) -> System.out.printf(DOWNLOAD_PROCESS_FORMAT, currentKilobytes, maxKilobytes));
+
+        System.out.println("Download Complete Status: " + (isSuccess ? "[Success]" : "[Error]"));
+        System.out.println(target.toAbsolutePath().toString());
+    }
+
+
+    public static void main(String[] args) throws IOException {
+
+        // Getting download target.
+        Path target = createTargetPath();
+
+        // Start sync download.
+        startDownload(target);
+    }
+
+}
+```
+
+---
+
+## SSH / FTP Client Management
+
+File management on a remote server must be able to 
+_receive_, _download_, _upload_, and _check_ 
+for the presence and status of files for exclusive purposes.
+
+The `HttpRecon` module also supports this functionality and 
+gives you full control.
+
+For example:
+```java
+import org.itzstonlex.recon.http.ftp.HttpFTPClient;
+
+public class HttpFTPTest {
+
+    public static final HttpFTPClient FTP_CLIENT = new HttpFTPClient();
+
+    public static final String FTP_FILEPATH = ("/home/user/app");
+    
+    public static final String FTP_HOST     = System.getProperty("$_FTP_HOST");
+    public static final String FTP_PORT     = System.getProperty("$_FTP_PORT");
+    public static final String FTP_USER     = System.getProperty("$_FTP_USERNAME");
+    public static final String FTP_PASS     = System.getProperty("$_FTP_PASSWORD");
+
+    
+    public static void main(String[] args) {
+        boolean isConnected = FTP_CLIENT.connect(FTP_HOST, Integer.parseInt(FTP_PORT), FTP_USER, FTP_PASS);
+
+        if (isConnected) {
+            System.out.println("Success connected to " + FTP_CLIENT.getInetSocketAddress());
+
+            // Run tests
+            testDownload();
+            testUpload();
+
+        } else {
+
+            System.out.println("Could not connect to " + FTP_CLIENT.getInetSocketAddress(false));
+        }
+    }
+
+    public static void testDownload() {
+        boolean downloadStatus = FTP_CLIENT.downloadFile(FTP_FILEPATH + "/launcher.jar", "/target-compiled");
+
+        System.out.println("Download status: " + (downloadStatus ? "[Success]" : "[Error]"));
+    }
+
+    public static void testUpload() {
+        boolean uploadStatus = FTP_CLIENT.uploadFile("/target-compiled", FTP_FILEPATH);
+
+        System.out.println("Upload status: " + (uploadStatus ? "[Success]" : "[Error]"));
+    }
+
+}
 ```
