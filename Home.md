@@ -2,7 +2,7 @@
 
 # RECON WIKI
 
-[![MIT License](https://img.shields.io/github/license/pl3xgaming/Purpur?&logo=github)](LICENSE)
+[![MIT License](https://img.shields.io/github/license/pl3xgaming/Purpur?&logo=github)](https://github.com/ItzStonlex/Recon/blob/main/LICENSE)
 
 </div>
 
