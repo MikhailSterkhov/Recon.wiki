@@ -6,18 +6,6 @@ which were the source of information and code: [Click to redirect](https://githu
 
 ---
 
-## How to create http client?
-
-First, let's create a client that will already process all client requests.
-
-```java
-import org.itzstonlex.recon.http.client.HttpClient;
-...
-
-public static final HttpClient HTTP_CLIENT = new HttpClient();
-```
----
-
 ## How to create http server?
 
 
@@ -127,6 +115,18 @@ To visit it, launch the application, open a browser
 and go to `localhost:8080` (This is the address you specified in 
 the **HttpApplication** bind)
 
+---
+
+## How to create http client?
+
+First, let's create a client that will already process all client requests.
+
+```java
+import org.itzstonlex.recon.http.client.HttpClient;
+...
+
+public static final HttpClient HTTP_CLIENT = new HttpClient();
+```
 ---
 
 ## How to execute http request?
