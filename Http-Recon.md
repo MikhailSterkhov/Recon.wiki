@@ -18,6 +18,117 @@ public static final HttpClient HTTP_CLIENT = new HttpClient();
 ```
 ---
 
+## How to create http server?
+
+
+This module allows you to create websites in 
+just a few lines, using `Java 8` as a complete 
+backend.
+
+Sure, there is also the ability to link 
+scripts such as **JS**, **PHP**, _etc._, but the main process 
+for all this is imprisoned in `HttpApplication`
+
+For start http-application example:
+```java
+import org.itzstonlex.recon.http.app.*;
+import org.itzstonlex.recon.http.app.handler.HttpRequestHandler;
+import org.itzstonlex.recon.http.app.handler.HttpResponseHandler;
+
+public class HttpApplicationTest {
+
+    public static void main(String[] args) {
+        HttpApplication httpApplication = new HttpApplication();
+        
+        // Permission to output internal debugs
+        httpApplication.setDebugging(true);
+
+        // TODO: Add http-contexts...
+
+        httpApplication.bindLocal(8080);
+    }
+}
+```
+
+
+In a certain place it is indicated that we need to **register contexts**. 
+These will be our pages, where the paths to them, readable 
+content and processing of request and response events will be indicated.
+
+For example, let's create a `/greeting` page that will render us a greeting:
+```java
+@HttpContextPath("/greeting") // (Required) Initialize http context path.
+@HttpContextContent(level = PathLevel.CLASSPATH, filePath = "/greeting.html") // Initialize the context content (html markup)
+@HttpContextAttachment(level = PathLevel.CLASSPATH, filePath = "/greeting.css") // Initialize other attachments (follow <link ...> to html)
+public class GreetingContext extends HttpContextHandler {
+
+    public GreetingContext(HttpApplication httpApplication) {
+        super(httpApplication);
+    }
+
+    @Override
+    public void handleRequest(HttpRequestHandler httpRequestHandler) {
+        HttpApplication httpApplication = httpRequestHandler.getHttpApplication();
+        
+        // Debugging received http request.
+        httpApplication.logger().info("[Request] uri=" + httpRequestHandler.getURI() + ", boby=" + httpRequestHandler.getBody());
+    }
+
+    @Override
+    public void handleResponse(HttpResponseHandler httpResponseHandler) {
+        
+        // Send a content response (greeting.html & greeting.css).
+        httpResponseHandler.sendResponse(HttpURLConnection.HTTP_OK);
+    }
+}
+```
+
+After that, we will create the main page, in which we indicate 
+a link to the transition to the welcome page and some text:
+```java
+@HttpContextPath("/") // (Required) Initialize http context path.
+private class IndexContext extends HttpContextHandler {
+
+    public IndexContext(HttpApplication httpApplication) {
+        super(httpApplication);
+    }
+
+    @Override
+    public void handleResponse(HttpResponseHandler httpResponseHandler) {
+        
+        // Write a context text/html.
+        httpResponseHandler.write("<p>Recon Github: https://github.com/ItzStonlex/Recon</p>");
+        httpResponseHandler.write("<a href=\"/greeting\">Greeting</a>");
+
+        // Send a content response (greeting.html & greeting.css).
+        httpResponseHandler.sendResponse(HttpURLConnection.HTTP_OK);
+    }
+
+    @Override
+    public void handleRequest(HttpRequestHandler httpRequestHandler) {
+        HttpApplication httpApplication = httpRequestHandler.getHttpApplication();
+
+        // Debugging received http request.
+        httpApplication.logger().info("[Request] uri=" + httpRequestHandler.getURI() + ", boby=" + httpRequestHandler.getBody());
+    }
+}
+```
+
+After creating and initializing all pages, we register 
+them in `HttpApplication#addContext()`:
+```java
+httpApplication.addContext(new IndexContext(httpApplication));
+httpApplication.addContext(new GreetingContext(httpApplication));
+```
+
+Done, your own website is built and ready to use!
+
+To visit it, launch the application, open a browser 
+and go to `localhost:8080` (This is the address you specified in 
+the **HttpApplication** bind)
+
+---
+
 ## How to execute http request?
 
 After that, all kinds of request options open before us:
