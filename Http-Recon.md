@@ -45,9 +45,12 @@ content and processing of request and response events will be indicated.
 
 For example, let's create a `/greeting` page that will render us a greeting:
 ```java
-@HttpContextPath("/greeting") // (Required) Initialize http context path.
-@HttpContextContent(level = PathLevel.CLASSPATH, filePath = "/greeting.html") // Initialize the context content (html markup)
-@HttpContextAttachment(level = PathLevel.CLASSPATH, filePath = "/greeting.css") // Initialize other attachments (follow <link ...> to html)
+// (Required) Initialize http context path.
+@HttpContextPath("/greeting")
+// Initialize the context content (html markup). Auto-detection available by path from @HttpContextPath
+@HttpContextContent(level = PathLevel.CLASSPATH, filePath = "/greeting.html")
+// Initialize other attachments (follow <link ...> to html)
+@HttpContextAttachment(level = PathLevel.CLASSPATH, filePath = "/greeting.css")
 public class GreetingContext extends HttpContextHandler {
 
     public GreetingContext(HttpApplication httpApplication) {
@@ -74,7 +77,10 @@ public class GreetingContext extends HttpContextHandler {
 After that, we will create the main page, in which we indicate 
 a link to the transition to the welcome page and some text:
 ```java
-@HttpContextPath("/") // (Required) Initialize http context path.
+// (Required) Initialize http context path.
+@HttpContextPath("/")
+// @HttpContextContent is not specified because it 
+// is painted in handleResponse()
 private class IndexContext extends HttpContextHandler {
 
     public IndexContext(HttpApplication httpApplication) {
