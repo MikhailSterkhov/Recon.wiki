@@ -55,8 +55,8 @@ public class AuthenticationWebsite {
     public static class ErrorHandler implements HttpErrorHandler {
 
         @Override
-        public void handleError(int responseCode, HttpResponseHandler response, HttpRequestHandler request) {
-            if (responseCode == HttpURLConnection.HTTP_NOT_FOUND) {
+        public void handle(int errorCode, HttpResponseHandler response, HttpRequestHandler request) {
+            if (errorCode == HttpURLConnection.HTTP_NOT_FOUND) {
 
                 response.write(AuthenticationWebsite.class, PathLevel.CLASSPATH, "/authentication/404.html");
                 response.sendResponse(HttpURLConnection.HTTP_OK);
