@@ -90,6 +90,8 @@ To visit it, launch the application, open a browser
 and go to `http://localhost:8080/auth` (This is the address you specified in 
 the **HttpApplication** bind)
 
+![Auth Screenshot](images/httprecon.app.screenshot.jpg)
+
 ---
 
 ## How to create http client?
