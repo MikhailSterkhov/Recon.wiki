@@ -127,7 +127,7 @@ public class ServerChannelListener extends ChannelListenerAdapter {
     }
   
     @Override
-    public void onExceptionCaught(RemoteChannel remoteChannel, Throwable throwable) {
+    public void onExceptionCaught(RemoteChannel channel, Throwable throwable) {
         throwable.printStackTrace();
     }
 }
@@ -140,7 +140,7 @@ Listeners are registered via `ChannelPipeline` as follows:
 Server server = new Server();
 server.bindLocal(BIND_PORT, config -> {
     
-    config.pipeline().putLast("channel-handler", new ServerChannelListener(server));
+    config.pipeline().putLast("channel-handler", new ServerChannelListener());
     ...
 });
 ```
@@ -206,13 +206,13 @@ import java.util.Arrays;
 public class WriteHandler extends OutgoingByteHandler {
 
     @Override
-    public void onWrite(RemoteChannel remoteChannel, ContextHandler contextHandler,
+    public void onWrite(RemoteChannel channel, ContextHandler contextHandler,
                         ByteStream.Output buffer) {
 
         byte[] bytes = buffer.array();
 
         // ...handle bytes write
-        remoteChannel.logger().info("onWrite: [bytes]:" + Arrays.toString(bytes));
+        channel.logger().info("onWrite: [bytes]:" + Arrays.toString(bytes));
     }
 }
 ```
@@ -237,13 +237,13 @@ import java.util.Arrays;
 public class ReadHandler extends IncomingByteHandler {
 
     @Override
-    public void onRead(RemoteChannel remoteChannel, ContextHandler contextHandler,
+    public void onRead(RemoteChannel channel, ContextHandler contextHandler,
                        ByteStream.Input buffer) {
         
         byte[] bytes = buffer.array();
         
         // ...read or handle bytes
-        remoteChannel.logger().info("onRead: [bytes]:" + Arrays.toString(bytes));
+        channel.logger().info("onRead: [bytes]:" + Arrays.toString(bytes));
     }
 }
 ```
