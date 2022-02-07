@@ -295,7 +295,7 @@ object we just created
 // Create object to request's parsing.
 User user = new User("Misha Leyn", 18);
 
-// Inject sql-object services.
+// Create sql-object services.
 SqlObjectWorker worker = ReconSql.getInstance().newObjectWorker(connection);
 ```
 
