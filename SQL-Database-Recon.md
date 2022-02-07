@@ -116,6 +116,24 @@ ReconSqlTable usersTable = connection.getTable("users");
 In this case, if the table does not exist, then the `getTable(String)` 
 method will return **null**.
 
+For simple requests example:
+```java
+usersTable.clear(); // -> Clear all table values. 
+```
+```java
+usersTable.drop(); // -> Delete the table from database.
+```
+```java
+usersTable.requestCount(); // -> Get values count of the table.
+```
+```java
+usersTable.selectAll(); // -> Get all values of the table.
+```
+```java
+usersTable.selectWhere(); // -> Get all values of the table with filters use.
+```
+and more...
+
 ---
 
 ## Requests execution
