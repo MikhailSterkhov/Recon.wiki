@@ -219,7 +219,7 @@ usersTable.createRequest()
 ```java
 usersTable.createRequest()
         .select()
-        .limit(1000)
+        .limit(1000) // no requirement.
         .push(ValuedField.create("Id", 5))
         .getResponseSync(usersTable.getConnection())
 
@@ -241,7 +241,8 @@ usersTable.createRequest()
         });
 ```
 ```java
-int count = usersTable.requestCount(1000, ValuedField.create("Id", 5));
+int limit = 1000; // no requirement.
+int count = usersTable.requestCount(limit, ValuedField.create("Id", 5));
 ```
 
 ## Request objects
