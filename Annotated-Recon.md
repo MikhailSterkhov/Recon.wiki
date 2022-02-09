@@ -89,7 +89,6 @@ public class PropertyTests {
         System.out.println("github: " + propertyTests.githubLink);
         System.out.println("author: " + propertyTests.author);
     }
-
     
     public static void main(String[] args) {
 
@@ -98,9 +97,6 @@ public class PropertyTests {
 
         reconProperty.set("github", "https://github.com/ItzStonlex/Recon");
         reconProperty.set("key", "value");
-
-        AnnotatedReconScanner.addProperty(reconProperty);
-        
         
         // Instance fields tests.
         PropertyTests propertyTests = new PropertyTests();
