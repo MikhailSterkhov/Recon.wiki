@@ -220,7 +220,7 @@ usersTable.createRequest()
 usersTable.createRequest()
         .select()
         .limit(1000) // no requirement.
-        .push(ValuedField.create("Id", 5))
+        .pushMoreThen(ValuedField.create("Id", 5))
         .getResponseSync(usersTable.getConnection())
 
         .thenAccept(response -> {
