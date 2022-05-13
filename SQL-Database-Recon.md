@@ -245,6 +245,28 @@ int limit = 1000; // no requirement.
 int count = usersTable.requestCount(limit, ValuedField.create("Id", 5));
 ```
 
+--- 
+
+## Complex Requests
+
+This functionality combines several 
+possible queries into one complex one.
+
+This will help optimize the number 
+of requests
+
+For example:
+```java
+ReconSqlComplexRequest.newComplex()
+        .pushComplex(usersTable.createRequest().insert()...)
+        .pushComplex(usersTable.createRequest().update()...)
+        .pushComplex(usersTable.createRequest().delete()...)
+                
+        .updateAsync(connection);
+```
+
+---
+
 ## Request objects
 
 First, let's create a test user that will 
