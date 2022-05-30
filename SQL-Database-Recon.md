@@ -176,15 +176,15 @@ connection.getExecution().getResponse(sync,
                 return;
             }
             
-            do {
+            response.doForEachOrdered(response -> {
+                
                 int userID = response.getInt("Id");
                 long birthdayAsMillis = response.getTimestamp("Birthday").getTime();
-                
+
                 String username = (response.getString("FirstName") + " " + response.getString("LastName"));
-                
+
                 connection.getLogger().info("ID: " + userID + " | Name: " + username + " | Birthday: " + birthdayAsMillis);
-                
-            } while (response.next());
+            });
         });
 ```
 ```java
@@ -229,15 +229,15 @@ usersTable.createRequest()
                 return;
             }
 
-            do {
+            response.doForEachOrdered(response -> {
+
                 int userID = response.getInt("Id");
                 long birthdayAsMillis = response.getTimestamp("Birthday").getTime();
 
                 String username = (response.getString("FirstName") + " " + response.getString("LastName"));
 
                 connection.getLogger().info("ID: " + userID + " | Name: " + username + " | Birthday: " + birthdayAsMillis);
-
-            } while (response.next());
+            });
         });
 ```
 ```java
