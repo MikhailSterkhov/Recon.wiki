@@ -10,6 +10,7 @@ which were the source of information and code: [Click to redirect](https://githu
 
 
 The `SQLDatabaseRecon` module generally contains three kinds of connections:
+- **ClickHouse** (ru.yandex.clickhouse:clickhouse-jdbc)
 - **Hikari** (com.zaxxer:HikariCP)
 - **MySQL** (mysql:mysql-connector-java)
 - **SQLite** (org.xerial:sqlite-jdbc)
@@ -28,6 +29,9 @@ public static final ReconSqlCredentials DATABASE_CREDENTIALS = ReconSql.getInsta
 ```
 
 After that, we have the opportunity to call any of the predefined types of connection:
+```java
+ClickHouseDatabaseConnection connection = ReconSql.getInstance().createClickHouseConnection(DATABASE_CREDENTIALS);
+```
 ```java
 HikariDatabaseConnection connection = ReconSql.getInstance().createHikariConnection(DATABASE_CREDENTIALS);
 ```
