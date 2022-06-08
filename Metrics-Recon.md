@@ -22,22 +22,6 @@ public class MetricRecon {
     }
 }
 ```
----
-
-## How to add custom Time Snippets?
-
-You can add your own time intervals, in the interval 
-of which the metric will store data.
-
-Let's use `ReconMetrics.TOTAL_READS` as an example:
-
-```java
-MetricCounter metricCounter = ReconMetrics.TOTAL_READS;
-
-metricCounter.addSnippet( MetricTimeSnippet.of(20, TimeUnit.SECONDS) );
-metricCounter.addSnippet( MetricTimeSnippet.of(4, TimeUnit.DAYS) );
-// ...and more
-```
 
 ---
 
@@ -84,12 +68,6 @@ int totalReads = ReconMetrics.TOTAL_READS.currentValue();
 
 ```java
 int totalReadsInFiveSeconds = ReconMetrics.TOTAL_READS.valueOf(5, TimeUnit.SECONDS);
-```
-
-And also there is the possibility of a quick dump of the counter:
-
-```java
-ReconMetrics.TOTAL_READS.printDump(System.out);
 ```
 
 ---
