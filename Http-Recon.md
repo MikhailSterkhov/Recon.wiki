@@ -125,7 +125,7 @@ After that, all kinds of request options open before us:
 And you can also execute a custom request with your own parameters:
 
 ```java
-HttpRequestConfig requestConfig = new HttpRequestConfig(HttpUtils.REQUEST_POST);
+HttpRequestConfig requestConfig = HttpUtils.newConfig(HttpUtils.REQUEST_POST);
 
 requestConfig.setConnectTimeout(3000);
 requestConfig.setReadTimeout(500);
@@ -133,6 +133,12 @@ requestConfig.setRequestProperty("request-key", "request-value");
 
 // Request result
 HttpResponse httpResponse = HTTP_CLIENT.execute("SOME-URL", requestConfig);
+```
+or
+```java
+HttpResponse httpResponse = HTTP_CLIENT.executeWithProtocol("SOME-URL", requestConfig);
+// Method executeWithProtocol() is changing url as String
+// He`s check ssl certificate, append required protocol-prefix & added url-suffix
 ```
 
 This module allows you to change the request parameters in 
