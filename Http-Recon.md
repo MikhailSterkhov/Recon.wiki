@@ -138,7 +138,7 @@ or
 ```java
 HttpResponse httpResponse = HTTP_CLIENT.executeWithProtocol("SOME-URL", requestConfig);
 // Method executeWithProtocol() is changing url as String
-// He`s check ssl certificate, append required protocol-prefix & added url-suffix
+// He`s check ssl certificate, append required protocol-prefix & add url-suffix
 ```
 
 This module allows you to change the request parameters in 
