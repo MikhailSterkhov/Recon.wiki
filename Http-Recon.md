@@ -156,9 +156,13 @@ This module allows you to change the request parameters in
 the original URL. For this, the `HttpParameters` utility is used:
 
 ```java
-request.modifyUrlParameters(params -> params
+request.modifyUrlParams(params -> params
             .addParameter("access_token", "jf4$hdsr83f74fhdj29jcmfsdl!9ehl")
             .addParameter("author", "ItzStonlex"));
+```
+or
+```java
+request.addParamToUrl("user_id", 1890);
 ```
 
 and for end:
