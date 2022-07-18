@@ -111,47 +111,95 @@ public static final HttpClient HTTP_CLIENT = new HttpClient();
 After that, all kinds of request options open before us:
 
 ```java
-[GET]:      HttpResponse httpResponse = HTTP_CLIENT.executeGet("SOME-URL");
-[HEAD]:     HttpResponse httpResponse = HTTP_CLIENT.executeHead("SOME-URL");
-[POST]:     HttpResponse httpResponse = HTTP_CLIENT.executePost("SOME-URL");
-[PUT]:      HttpResponse httpResponse = HTTP_CLIENT.executePut("SOME-URL");
-[DELETE]:   HttpResponse httpResponse = HTTP_CLIENT.executeDelete("SOME-URL");
-[CONNECT]:  HttpResponse httpResponse = HTTP_CLIENT.executeConnect("SOME-URL");
-[OPTIONS]:  HttpResponse httpResponse = HTTP_CLIENT.executeOptions("SOME-URL");
-[TRACE]:    HttpResponse httpResponse = HTTP_CLIENT.executeTrace("SOME-URL");
-[PATCH]:    HttpResponse httpResponse = HTTP_CLIENT.executePatch("SOME-URL");
+[GET]:      HttpResponse httpResponse = HTTP_CLIENT.newRequest("SOME-URL"); // no requirement use HttpRequest.Type
+[HEAD]:     HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.HEAD, "SOME-URL");
+[POST]:     HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.POST, "SOME-URL");
+[PUT]:      HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.PUT, "SOME-URL");
+[DELETE]:   HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.DELETE, "SOME-URL");
+[CONNECT]:  HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.CONNECT, "SOME-URL");
+[OPTIONS]:  HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.OPTIONS, "SOME-URL");
+[TRACE]:    HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.TRACE, "SOME-URL");
+[PATCH]:    HttpResponse httpResponse = HTTP_CLIENT.newRequest(HttpRequest.Type.PATCH, "SOME-URL");
 ```
 
 And you can also execute a custom request with your own parameters:
 
 ```java
-HttpRequestConfig requestConfig = HttpUtils.newConfig(HttpUtils.REQUEST_POST);
+HTTP_CLIENT.config().setConnectTimeout(3000);
+HTTP_CLIENT.config().setReadTimeout(500);
 
-requestConfig.setConnectTimeout(3000);
-requestConfig.setReadTimeout(500);
-requestConfig.setRequestProperty("request-key", "request-value");
+HTTP_CLIENT.config().setHeader("key", "value");
 
 // Request result
-HttpResponse httpResponse = HTTP_CLIENT.execute("SOME-URL", requestConfig);
+HttpRequest request = HTTP_CLIENT.newRequest(...);
 ```
-or
+
 ```java
-HttpResponse httpResponse = HTTP_CLIENT.executeWithProtocol("SOME-URL", requestConfig);
-// Method executeWithProtocol() is changing url as String
+request.appendProtocolToUrl();
+// Method appendProtocolToUrl() is changing url as String
 // He`s check ssl certificate, append required protocol-prefix & add url-suffix
+```
+
+```java
+request.setContent(byte[]);
+
+request.setContent(String);
+
+request.setContent(String, Charset);
+
+request.setContentByFile(File);
+
+request.setContentJson(Object);
 ```
 
 This module allows you to change the request parameters in 
 the original URL. For this, the `HttpParameters` utility is used:
 
 ```java
-String someURL = HttpParameters.create("http://SOME-URL/")
-    .addParameter("access_token", "jf4$hdsr83f74fhdj29jcmfsdl!9ehl")
-    .addParameter("author", "ItzStonlex")
-        
-    .appendParameters();
+request.modifyParameters(params -> params
+            .addParameter("access_token", "jf4$hdsr83f74fhdj29jcmfsdl!9ehl")
+            .addParameter("author", "ItzStonlex"));
 ```
 
+and for end:
+
+```java
+CompletableFuture<HttpResponse> responseFuture = request.executeSync();
+
+CompletableFuture<HttpResponse> responseFuture = request.executeAsync();
+```
+
+### Example result code:
+```java
+HttpClient httpClient = new HttpClient();
+httpClient.config().setHeader("User-Agent", "HttpRecon");
+
+httpClient.newRequest(HttpRequest.Type.GET, "google.com")
+        .appendProtocolToUrl()
+
+        .executeAsync()
+        .whenComplete((response, error) -> {
+
+            Throwable inprocessError = response.getInprocessThrowable();
+
+            System.out.println("content-length: " + response.getContentLength());
+            System.out.println("status-code: " + response.getStatusCode());
+
+            if (inprocessError != null) {
+                inprocessError.printStackTrace();
+                return;
+            }
+
+            if (error != null) {
+                error.printStackTrace();
+                return;
+            }
+
+            // OK Response handle.
+            System.out.println("callback: " + response.getBodyAsString());
+        })
+        .join();
+```
 ---
 
 ## Download files from Http Server
