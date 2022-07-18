@@ -180,20 +180,13 @@ httpClient.newRequest(HttpRequest.Type.GET, "google.com")
         .executeAsync()
         .whenComplete((response, error) -> {
 
-            Throwable inprocessError = response.getInprocessThrowable();
-
-            System.out.println("content-length: " + response.getContentLength());
-            System.out.println("status-code: " + response.getStatusCode());
-
-            if (inprocessError != null) {
-                inprocessError.printStackTrace();
-                return;
-            }
-
             if (error != null) {
                 error.printStackTrace();
                 return;
             }
+            
+            System.out.println("content-length: " + response.getContentLength());
+            System.out.println("status-code: " + response.getStatusCode());
 
             // OK Response handle.
             System.out.println("callback: " + response.getBodyAsString());
